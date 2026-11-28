@@ -6,7 +6,7 @@
  *  l'ancien contenu en cache, et tu n'as aucun moyen de le voir.
  * ════════════════════════════════════════════════════════════════════
  */
-const VERSION = 'v1';
+const VERSION = '2.01.01';
 
 const CACHE = `mosaique-${VERSION}`;
 
