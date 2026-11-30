@@ -22,6 +22,12 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FAF5EA">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121228">
+<meta name="color-scheme" content="light dark">
+<script>
+/* Thème posé avant l'affichage : choix enregistré, sinon le mode de l'appareil. */
+(function(){var th=null;try{th=(JSON.parse(localStorage.getItem("mosaique-cap555-v1")||"null")||{}).theme||null;}catch(e){}
+document.documentElement.dataset.theme=th||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");})();
+</script>
 <style>
 :root {
   --bg: #faf5ea;
@@ -38,8 +44,10 @@
   --cv-grid: rgba(60,50,40,.18);
   --cv-grid-strong: rgba(60,50,40,.45);
   --cv-num: #6f6678;
+  color-scheme: light;
 }
 html[data-theme="dark"] {
+  color-scheme: dark;
   --bg: #121228;
   --card: #1c1c38;
   --ink: #efeaf6;
@@ -73,9 +81,15 @@ header {
 }
 header h1 {
   margin: 0; font-size: 1.15rem;
-  background: linear-gradient(120deg, var(--accent1), var(--accent2), var(--accent3));
+  background: linear-gradient(120deg, #CC4A00, #E61C11, #C8261E);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
+html[data-theme="dark"] header h1 { background-image: linear-gradient(120deg, var(--accent1), var(--accent2), var(--accent3)); }
+/* Cibles d'au moins 24 px (case « inverser », curseurs) */
+input[type="checkbox"] { width: 24px; height: 24px; vertical-align: middle; }
+label:has(> input[type="checkbox"]) { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; }
+input[type="range"] { min-height: 24px; }
+input[type="file"] { min-height: 28px; }
 header input#projName {
   flex: 1; min-width: 140px; max-width: 320px;
   padding: 5px 9px; border: 1px solid var(--line); border-radius: 9px;
@@ -206,7 +220,7 @@ canvas { display: block; touch-action: none; }
   <div class="panel">
     <h2>Importer une image</h2>
     <div class="rowflex">
-      <input type="file" id="inFile" accept="image/*">
+      <input type="file" id="inFile" accept="image/*" aria-label="Choisir une image à importer">
       <label>Largeur cible <input type="number" id="inImgW" min="5" max="200" value="31"></label>
       <label>Seuil <input type="range" id="inSeuil" min="1" max="254" value="128" style="vertical-align:middle"></label>
       <label><input type="checkbox" id="inImgInv"> inverser</label>
@@ -220,7 +234,7 @@ canvas { display: block; touch-action: none; }
     <h2>Projet</h2>
     <div class="rowflex">
       <button class="act" id="btnSave">Enregistrer (fichier .json)</button>
-      <input type="file" id="inLoad" accept="application/json">
+      <input type="file" id="inLoad" accept="application/json" aria-label="Ouvrir un projet enregistré (fichier .json)">
       <span class="hint">Sauvegarde automatique dans le navigateur à chaque geste.</span>
     </div>
   </div>
@@ -807,6 +821,7 @@ $("themeBtn").onclick = () => {
   S.theme = (document.documentElement.dataset.theme === "dark") ? "light" : "dark";
   applyTheme(); renderDraw(); renderChart(); saveLocal();
 };
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => { if (!S.theme) { applyTheme(); renderDraw(); renderChart(); } });
 function applyTheme() {
   const t = S.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   document.documentElement.dataset.theme = t;
